@@ -3194,6 +3194,31 @@ blockquote {
     margin: 10px 0;
     text-indent: 2em;
 }
+/* Choice-option lines inside a callout body (A. … / (A) … / ① …) are grouped
+   by lib/markdown-extensions.js and rendered as this grid, so every option
+   starts on an aligned column whatever its text length. */
+.ps-options {
+    display: grid;
+    gap: 4px 24px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 6px 0 4px;
+}
+.ps-option {
+    display: flex;
+    gap: 8px;
+    line-height: 1.7;
+    text-indent: 0;
+}
+.ps-option-mark {
+    color: inherit;
+    flex: none;
+    font-weight: 600;
+}
+@media (max-width: 700px) {
+    .ps-options {
+        grid-template-columns: 1fr;
+    }
+}
 .ps-problem {
     --ps-bg: rgba(234, 151, 205, 0.07);
     --ps-accent: #d29aae;
