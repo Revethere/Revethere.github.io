@@ -32,7 +32,7 @@
 <p>$$E(X | d_k) &#x3D; \frac{S_k}{k}$$</p>
 <p>所以：</p>
 <p>$$E(X) &#x3D; \frac{1}{2n} \sum_{k &#x3D; 1}^{2n} \frac{S_k}{k}$$</p>
-<p>由于 ${d_n}$ 是由两数列合并过来，且排列为 ${ b_1, a_1, b_2, a_2 \cdots b_n, a_n}$，因此仅对 $n$ 分奇偶讨论即可</p>
+<p>由于 ${d_n}$ 是由两数列合并过来，且排列为 $\lbrace b_1, a_1, b_2, a_2 \cdots b_n, a_n \rbrace$，因此仅对 $n$ 分奇偶讨论即可</p>
 <p>$$\begin{aligned} E(X) &amp;&#x3D; \frac{1}{2n} \sum_{k &#x3D; 1}^{2n} \frac{S_k}{k} \cr &amp;&#x3D; \frac{1}{2n} \left( \sum_{k &#x3D; 1}^{n} \frac{S_{2k - 1}}{2k - 1} + \sum_{k &#x3D; 1}^{n} \frac{S_{2k}}{2k} \right) \cr &amp;&#x3D; \frac{1}{2n} \left( \sum_{k &#x3D; 1}^{n} \frac{\sum\limits_{i &#x3D; 1}^k [(3i - 1) + 3i]}{2k - 1} +\sum_{k &#x3D; 1}^{n} \frac{\sum\limits_{i &#x3D; 1}^k [(3i - 1) + 3i] - a_k}{2k} \right) \cr &amp;&#x3D; \frac{1}{2n} \left( \sum_{k &#x3D; 1}^{n} \left(\frac{3}{2}k + \frac{1}{4} + \frac{1}{4(2k - 1)}\right) + \sum_{k &#x3D; 1}^{n} \left( \frac{3}{2}k + 1 \right) \right) \cr &amp;&#x3D; \frac{1}{2n} \left( \frac{3n(n + 1)}{2} + \frac{5}{4}n + \frac{1}{4} \sum_{k &#x3D; 1}^{n} \frac{1}{2k - 1}\right) \cr &amp;&#x3D; \frac{3}{4}n + \frac{11}{8} + \frac{1}{8n} \sum_{k &#x3D; 1}^{n} \frac{1}{2k - 1} &gt; \frac{3}{4}n + \frac{11}{8} \end{aligned}$$</p>
 <p>QED.</p>
 <p>解法二：</p>
