@@ -1312,15 +1312,10 @@
     color: #6799a0; /* slightly deeper teal on hover */
 }
 #home-posts .post .description {
-    /* The excerpt fades out through a mask on the text, not a white overlay.
-       An overlay stacks a second white on top of the 0.72 the card already
-       paints, so the bottom of every card read as opaque white while its top
-       still let the wallpaper through. Taking the text away instead leaves the
-       card's own glass, which stays translucent all the way down.
-       Both ends are two-stop ramps over the same colours, so the mask can
-       interpolate as the post opens and closes. */
     --excerpt-fade: linear-gradient(to bottom, #000 calc(100% - 72px), rgba(0, 0, 0, 0) 100%);
-    --excerpt-fade-open: linear-gradient(to bottom, #000 100%, rgba(0, 0, 0, 0) 100%);
+    /* Include padding in the animated height so the first frame matches the
+       visible clamp exactly. */
+    box-sizing: border-box;
     /* The article theme's home-card body ink and size. The defaults are the
        blog's own body text (14px #1e3e3f, inherited from body before). */
     color: var(--art-home-text-color, #1e3e3f);
@@ -1345,28 +1340,26 @@
     border-color: #d0d7de;
 }
 #home-posts .post .description:not(.expanded) {
-    /* Pre-JS fallback, kept in sync with the clamp height set in home.js. */
+    max-height: 308px;
+}
+/* Only the stationary excerpt needs a mask, not the moving article. */
+#home-posts .post .description:not(.expanded, .collapsing) {
     mask-image: var(--excerpt-fade);
     -webkit-mask-image: var(--excerpt-fade);
-    max-height: 268px;
-    transition: mask-image 0.25s ease, -webkit-mask-image 0.25s ease;
 }
 #home-posts .post .description.expanded {
-    mask-image: var(--excerpt-fade-open);
-    -webkit-mask-image: var(--excerpt-fade-open);
     max-height: none;
-    transition: mask-image 0.35s ease 0.15s, -webkit-mask-image 0.35s ease 0.15s;
 }
-/* Long articles stay cheap: only the part near the viewport is laid out,
-   and the remembered size prevents scrollbar jumping after expansion. */
+/* Layout containment lets the browser reuse article layout while its outer
+   clip grows. The article keeps its natural height after the reveal. */
+#home-posts .post .excerpt-content,
 #home-posts .post .full-content {
-    content-visibility: auto;
-    contain-intrinsic-size: auto 800px;
+    contain: layout;
 }
-/* The .post.animating marker used to hang a rule here, skipping the pill's
-   backdrop-filter for the length of the height animation. The card behind the
-   pill is opaque now, so the pill has no backdrop-filter and nothing to
-   re-blur; home.js still sets the class. */
+#home-posts .post .description:not(.expanded, .collapsing) > .full-content,
+#home-posts .post[data-has-more="true"] .description:is(.expanded, .collapsing) > .excerpt-content {
+    display: none;
+}
 #home-posts .post .post-tags .tag {
     display: inline-block;
     font-weight: bold;
@@ -1392,6 +1385,13 @@
 #home-posts .post .description.expanded ~ .post-tags {
     max-height: 64px;
     opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+    #home-posts .post .more-center .more-icon,
+    #home-posts .post .collapse-arrow,
+    #home-posts .post .post-tags {
+        transition: none;
+    }
 }
 #home-posts .post-title {
     color: var(--art-home-title-color, #85bac0);
@@ -2245,10 +2245,12 @@ html { scrollbar-gutter: stable; }
 }
 #preview.is-gallery .preview-stage { grid-area: 1 / 2; }
 #preview.is-gallery #preview-content {
-    max-height: calc(100% - 36px);
-    max-width: 100%;
-    position: relative;
-    top: 24px;
+    width: auto;
+    height: auto;
+    max-height: calc(100% - 16px);
+    max-width: min(100%, 1200px);
+    object-fit: contain;
+    margin: 0 auto 16px;
 }
 #preview button {
     background: transparent;
@@ -2365,14 +2367,14 @@ html { scrollbar-gutter: stable; }
         padding-left: max(6px, env(safe-area-inset-left));
         padding-right: max(6px, env(safe-area-inset-right));
     }
-    #preview.is-gallery #preview-content { max-height: calc(100% - 32px); top: 20px; }
+    #preview.is-gallery #preview-content { max-height: calc(100% - 16px); margin-bottom: 16px; }
     #preview .preview-thumbnail-nav { top: 0; }
     #preview .preview-prev, #preview .preview-next { min-height: 52px; }
     #preview .preview-thumbnails { --thumbnail-size: 52px; }
 }
 @media (max-height: 450px) {
     #preview.is-gallery { gap: 4px; row-gap: 2px; padding-top: calc(64px + env(safe-area-inset-top)); padding-bottom: max(2px, env(safe-area-inset-bottom)); }
-    #preview.is-gallery #preview-content { max-height: calc(100% - 16px); top: 10px; }
+    #preview.is-gallery #preview-content { max-height: calc(100% - 8px); margin-bottom: 8px; }
     #preview .preview-thumbnail-nav { top: 0; }
     #preview .preview-thumbnails { --thumbnail-size: 44px; }
     #preview .preview-status { margin-bottom: 2px; }
@@ -2653,26 +2655,15 @@ html { scrollbar-gutter: stable; }
 .article .content > :first-child {
     margin-top: 0;
 }
-/* A spoiler (`%%文字%%`) is a solid bar lying on its own text: the fill takes the
-   ink's colour and the glyphs are painted transparent, so closed it reads as one
-   clean rule exactly the width of what is underneath — a redaction, not a
-   highlight. Hovering (or focusing: the span carries tabindex) takes both away,
-   and because fill and ink are the same colour the two crossfade instead of one
-   snapping off.
+/* A spoiler (`%%文字%%`) hides its glyphs under a #1E3E3F bar by default.
+   `[clr:#hex]` supplies another fill; `[clr:white]` leaves the bar transparent,
+   showing the actual card surface without applying a translucent tint twice.
+   Hover or focus fades out the bar and brings back the original ink.
 
    The glyphs are hidden with `-webkit-text-fill-color` rather than `color`
-   alone: it is the property that actually paints them, it inherits, and it beats
-   a descendant's own `color`, so a link or a code chip inside a spoiler goes
-   under the bar in the same colour as the rest of the sentence and comes back in
-   its own rose on reveal. `box-decoration-break: clone` gives a wrapped spoiler
-   one bar per line; without it the fill would be a single box behind both
-   fragments, with a gap at the wrap.
-
-   The fill is `currentColor`, not the ink's hex: the bar is the sentence's own
-   colour in whatever scheme the reader has the page in — including the pages of
-   browser dark-mode extensions, which recolour text and colours separately and
-   would otherwise leave a stale dark bar on a light-on-dark page. It is also
-   what makes the reveal a crossfade rather than a cut.
+   alone: it inherits through links and inline code even if they set their own
+   `color`. `box-decoration-break: clone` gives a wrapped spoiler one bar per
+   line instead of a single box with gaps at the wraps.
 
    Bare `.spoiler` (like `code` and `a` further down), not
    `.article .content .spoiler`: the home list renders a post's body as its
@@ -2681,7 +2672,7 @@ html { scrollbar-gutter: stable; }
 .spoiler {
     -webkit-box-decoration-break: clone;
     box-decoration-break: clone;
-    background-color: currentColor;
+    background-color: var(--spoiler-color, #1E3E3F);
     border-radius: 3px;
     cursor: help;
     -webkit-text-fill-color: transparent;
