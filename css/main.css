@@ -849,8 +849,7 @@
 }
 #home-card #card-style {
     /* Opaque for the same reason the post cards are; see #home-posts .post.
-       Shadow, rim, radius and lift are the post cards' recipe too — the two card
-       types sit side by side, so they share one look in both states. */
+       Both card types share the same shadow, rim and corner radius. */
     background: #fff;
     border: 1px solid var(--page-bg);
     border-radius: 20px;
@@ -867,19 +866,13 @@
     text-align: center;
     top: 10vh;
     width: 300px;
-    transition: box-shadow 0.3s, transform 0.3s, border-color 0.3s;
+    transition: box-shadow 0.8s ease-in-out;
 }
 #home-card #card-style:hover {
-    /* Same recipe as the post cards (#home-posts .post:hover): the deeper purple
-       shadow, a 2px lift and a rim that darkens to --tint-deep. The card used to
-       lift 3px with a blue-tinted shadow and no rim, so the two card types on the
-       home page read as different components under the pointer. */
     box-shadow:
         0 2px 4px rgba(0, 0, 0, 0.04),
         0 6px 20px rgba(0, 0, 0, 0.07),
         0 18px 46px rgba(146, 116, 176, 0.16);
-    transform: translate(-2px, -2px);
-    border-color: var(--tint-deep);
 }
 #home-card #card-div {
     overflow: auto;
@@ -1196,7 +1189,7 @@
         0 3px 10px rgba(0, 0, 0, 0.05),
         0 10px 30px rgba(0, 0, 0, 0.06);
     position: relative; /* anchors the collapse arrow to the card corner */
-    transition: box-shadow 0.3s, transform 0.3s, border-color 0.3s;
+    transition: box-shadow 0.8s ease-in-out;
 }
 #home-posts .post .category-and-date {
     color: var(--art-home-meta-color, #5c6b72);
@@ -1422,8 +1415,6 @@
         0 2px 4px rgba(0, 0, 0, 0.04),
         0 6px 20px rgba(0, 0, 0, 0.07),
         0 18px 46px rgba(146, 116, 176, 0.16);
-    transform: translate(-2px, -2px);
-    border-color: var(--tint-deep);
 }
 #home-posts-wrap {
     background: transparent;
@@ -3103,19 +3094,12 @@ body::-webkit-scrollbar-track {
         0 4px 14px rgba(30, 62, 63, 0.045);
     margin-left: 30px;
     padding: 26px 30px;
-    transition: box-shadow 0.35s, border-color 0.35s, transform 0.35s;
+    transition: box-shadow 0.8s ease-in-out;
 }
-/* The old hover was a 12% black hairline plus a 9% black shadow: at that weight
-   the card darkened rather than lifted. This one keeps the shadow under the card
-   and lets the accent tint it, and the 2px rise does the rest — the same lift the
-   home page's cards make, at a quarter of the distance, since these are a list
-   and not a gallery. */
 .timeline-content:hover {
-    border-color: rgba(133, 186, 192, 0.32);
     box-shadow:
         0 2px 4px rgba(30, 62, 63, 0.04),
         0 10px 26px rgba(146, 116, 176, 0.12);
-    transform: translateY(-2px);
 }
 /* List pages: the rows arrive in reading order, 20ms apart, each one rising into
    place. Only the card moves — the dot and the rail are the list's scaffold and
@@ -3123,8 +3107,6 @@ body::-webkit-scrollbar-track {
    The index is the row's position on screen (archives renders its rows
    column-reverse, so its template counts backwards); it is capped at 18 there,
    which is what keeps a 26-post page from taking a second to finish.
-   `backwards`, not `both`: once a row has landed the animation has to stop
-   applying, or its final transform would outrank the card's hover lift.
    Gated on html.page-loaded (set in main.js when the loader is dismissed): the
    loader covers the page until `load`, so a statically declared animation would
    finish behind it and no one would ever see the stagger. */
