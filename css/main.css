@@ -3886,7 +3886,7 @@ html:is([data-site-theme="christmas"], [data-site-theme="halloween"]) :where(
     .more-center, .collapse-arrow,
     #archives .filter-toggle,
     #archive-panel :is(.archive-option, .sort-button, .direction-button, .reset-button),
-    .article-toc-item:is(:hover, .active), .page-current .page-num:is(:hover, :focus-visible)
+    .article-toc-item, .page-current .page-num:is(:hover, :focus-visible)
 ) > .light-ring {
     background: none;
     background-color: inherit;
@@ -3897,6 +3897,13 @@ html:is([data-site-theme="christmas"], [data-site-theme="halloween"]) :where(
         linear-gradient(#000 0 0) content-box,
         linear-gradient(#000 0 0);
     mask-composite: intersect, exclude, add;
+}
+/* Keep the row's fill-based ring even as hover ends, so it can fade out
+   without reverting to the theme's coloured gradient. Keep it inside the row
+   to avoid a horizontal scrollbar. */
+html:is([data-site-theme="christmas"], [data-site-theme="halloween"])
+:where(.article-toc-item) > .light-ring {
+    inset: 0;
 }
 html[data-site-theme="christmas"] body {
     --page-bg: #faf8f2;
@@ -3914,7 +3921,7 @@ html[data-site-theme="christmas"] [data-article-theme] {
     --art-heading-color: var(--holiday-green);
     --art-toc-title-color: var(--holiday-green);
     --art-toc-item-hover-color: var(--holiday-green);
-    --art-toc-item-hover-bg: var(--holiday-cream);
+    --art-toc-item-hover-bg: #eff5ed;
     --art-toc-item-active-color: var(--holiday-green);
     --art-toc-item-active-bg: var(--holiday-wash);
     --art-toc-scrollbar: var(--scroll-thumb);
