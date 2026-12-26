@@ -259,8 +259,10 @@ mixins.home = {
                     const tint = tintFromPixels(
                         ctx.getImageData(0, 0, size, size).data
                     );
-                    document.body.style.setProperty("--page-bg", tint.page);
-                    document.body.style.setProperty("--tint-deep", tint.deep);
+                    if (document.documentElement.dataset.siteTheme !== "christmas") {
+                        document.body.style.setProperty("--page-bg", tint.page);
+                        document.body.style.setProperty("--tint-deep", tint.deep);
+                    }
                     // The rings again, off the whole picture this time.
                     ctx.clearRect(0, 0, size, size);
                     ctx.drawImage(picture, 0, 0, picture.width, picture.height, 0, 0, size, size);

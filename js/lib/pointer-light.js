@@ -41,6 +41,7 @@
         ".archive-search",
         ".archive-option",
         ".filter-toggle",
+        'html[data-site-theme="christmas"] #archive-panel :is(.sort-button, .direction-button, .reset-button):enabled',
         ".article-side",
         ".article-toc-item",
         ".page-current a",

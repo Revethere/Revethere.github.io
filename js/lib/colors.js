@@ -12,6 +12,10 @@
 (function () {
     var config = window.__TAG_COLORS__ || {};
     var palette = Array.isArray(config.palette) ? config.palette : [];
+    // Tags are text on light cards, so use the deeper gold instead of the rim colour.
+    if (document.documentElement.dataset.siteTheme === "christmas" && palette.length) {
+        palette = ["var(--holiday-red)", "var(--holiday-pine)", "var(--holiday-ochre)", "var(--holiday-green)"];
+    }
     var scheme = config.scheme === "random" ? "random" : "hash";
     var salt = typeof config.salt === "string" ? config.salt : "";
     var avoidAdjacent = config.avoidAdjacentDuplicates !== false;

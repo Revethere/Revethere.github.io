@@ -732,7 +732,7 @@
     padding: 25px 30px;
     transition: box-shadow 0.3s, transform 0.3s;
 }
-#friends .friend-card:hover {
+:where(html:not([data-site-theme="christmas"])) #friends .friend-card:hover {
     box-shadow:
         0 2px 4px rgba(0, 0, 0, 0.04),
         0 6px 20px rgba(0, 0, 0, 0.08),
@@ -1737,8 +1737,8 @@ html.app-ready #loading-circle > .ring-orbit-alt > i:nth-child(2) {
        at all. The tone is deeper than the lavender it replaces for the same
        reason: at 22% of a light colour the shadow only managed 1.10:1. */
     box-shadow:
-        0 calc(var(--mp) * 1px) calc(var(--mp) * 3px) rgba(124, 106, 154, calc(var(--mp) * 0.18)),
-        0 calc(var(--mp) * 10px) calc(var(--mp) * 30px) rgba(124, 106, 154, calc(var(--mp) * 0.26));
+        0 calc(var(--mp) * 1px) calc(var(--mp) * 3px) rgba(var(--menu-shadow-rgb, 124, 106, 154), calc(var(--mp) * 0.18)),
+        0 calc(var(--mp) * 10px) calc(var(--mp) * 30px) rgba(var(--menu-shadow-rgb, 124, 106, 154), calc(var(--mp) * 0.26));
     top: calc(var(--mp) * 12px);
     z-index: 1004;
 }
@@ -2409,7 +2409,7 @@ html { scrollbar-gutter: stable; }
     margin: 0;
     padding: 0;
     position: relative;
-    scrollbar-color: #cca4e3 #f7f0fb;
+    scrollbar-color: var(--scroll-thumb, #cca4e3) var(--scroll-track, #f7f0fb);
     scrollbar-width: thin;
     word-wrap: break-word;
 }
@@ -3071,7 +3071,7 @@ body::-webkit-scrollbar-track {
    which row that is depends on the page: archives wrap in a column-reverse
    wrapper (DOM first = bottom), tag pages do not. */
 .timeline::before {
-    background: rgba(133, 186, 192, 0.32);
+    background: var(--timeline-rail-color, rgba(133, 186, 192, 0.32));
     bottom: -19px;
     content: "";
     left: 7px;
@@ -3188,7 +3188,7 @@ body::-webkit-scrollbar-track {
     width: 12px;
 }
 ::-webkit-scrollbar-thumb {
-    background: #cca4e3
+    background: var(--scroll-thumb, #cca4e3)
         linear-gradient(
             45deg,
             #fff6 25%,
@@ -3199,11 +3199,11 @@ body::-webkit-scrollbar-track {
             transparent 75%,
             transparent
         );
-    border: 3px solid #f7f0fb;
+    border: 3px solid var(--scroll-track, #f7f0fb);
     border-radius: 100px;
 }
 ::-webkit-scrollbar-track {
-    background: #f7f0fb;
+    background: var(--scroll-track, #f7f0fb);
     border-radius: 100px;
 }
 ::selection {
@@ -3217,7 +3217,7 @@ body::-webkit-scrollbar-track {
     color: #1e3e3f;
 }
 a {
-    color: #dfa4c9;
+    color: var(--link-color, #dfa4c9);
     text-decoration: none;
 }
 /* In-prose links keep the theme's own rose (a { color: #dfa4c9 }) and no
@@ -3818,9 +3818,10 @@ ol li {
 .light-ring {
     background: radial-gradient(
         340px circle at var(--sx, 50%) var(--sy, 50%),
-        rgba(248, 243, 255, 0.92),
-        rgba(200, 170, 240, 0.40) 38%,
-        rgba(206, 178, 242, 0) 100%
+        var(--edge-light,
+            rgba(248, 243, 255, 0.92),
+            rgba(200, 170, 240, 0.40) 38%,
+            rgba(206, 178, 242, 0) 100%)
     );
     border-radius: inherit;
     inset: 0;
@@ -3845,10 +3846,362 @@ ol li {
 /* The small controls are only a few pixels thick: a two-pixel band would eat
    their border, so the light runs as a hairline on those. */
 .archive-option > .light-ring,
+#archive-panel :is(.sort-button, .direction-button, .reset-button) > .light-ring,
 .article-toc-item > .light-ring,
 .collapse-arrow > .light-ring,
 .filter-toggle > .light-ring,
 .more-center > .light-ring,
 .page-current a > .light-ring {
     padding: 1px;
+}
+
+/* Christmas: pine ink, cranberry links and candlelight on warm paper.
+   Canvas scripts read the space-separated six-digit hex stops once at startup. */
+html[data-site-theme="christmas"] {
+    --holiday-red: #C61328;
+    --holiday-green: #223B24;
+    --holiday-gold: #E3B774;
+    --holiday-pine: #416d45;
+    --holiday-ochre: #875911;
+    --holiday-sage: #8fbc93;
+    --holiday-rose: #ef929d;
+    --holiday-wash: #e8f0e8;
+    --holiday-cream: #fcf2df;
+    --holiday-shadow: rgba(34, 59, 36, 0.15);
+    --holiday-rim: rgba(227, 183, 116, 0.48);
+    --link-color: var(--holiday-red);
+    --star-palette: var(--holiday-sage) var(--holiday-gold) var(--holiday-rose);
+    --burst-palette: var(--holiday-pine) var(--holiday-gold) var(--holiday-red) var(--holiday-rose);
+    --scroll-thumb: var(--holiday-pine);
+    --scroll-track: var(--holiday-wash);
+    --timeline-rail-color: var(--holiday-sage);
+    --edge-light: rgba(239, 148, 157, 0.52), rgba(239, 148, 157, 0.32) 16%,
+        rgba(239, 148, 157, 0.14) 43%, rgba(239, 148, 157, 0) 100%;
+}
+/* Inherit the live fill on coloured surfaces, including hover and pressed
+   transitions. A radial mask fades the fill along the rim; the slight overhang
+   lets the light show against the page even when the card is a solid colour.
+   Transparent archive options inherit transparency instead of a pink rim. */
+html[data-site-theme="christmas"] :where(
+    .archive-search, .article-side,
+    .more-center, .collapse-arrow,
+    #archives .filter-toggle,
+    #archive-panel :is(.archive-option, .sort-button, .direction-button, .reset-button),
+    .article-toc-item:is(:hover, .active), .page-current .page-num:is(:hover, :focus-visible)
+) > .light-ring {
+    background: none;
+    background-color: inherit;
+    inset: -2px;
+    mask:
+        radial-gradient(340px circle at var(--sx, 50%) var(--sy, 50%),
+            rgb(0 0 0 / .85), rgb(0 0 0 / .35) 38%, transparent 100%),
+        linear-gradient(#000 0 0) content-box,
+        linear-gradient(#000 0 0);
+    mask-composite: intersect, exclude, add;
+}
+html[data-site-theme="christmas"] body {
+    --page-bg: #faf8f2;
+    --tint-deep: #f2e8d6;
+    color: var(--holiday-green);
+}
+/* Keep each article's typography; use the same inks on cards and in the TOC. */
+html[data-site-theme="christmas"] [data-article-theme] {
+    --art-home-title-color: var(--holiday-pine);
+    --art-home-subtitle-color: var(--holiday-pine);
+    --art-home-text-color: var(--holiday-green);
+    --art-article-title-color: var(--holiday-green);
+    --art-article-subtitle-color: var(--holiday-pine);
+    --art-article-text-color: var(--holiday-green);
+    --art-heading-color: var(--holiday-green);
+    --art-toc-title-color: var(--holiday-green);
+    --art-toc-item-hover-color: var(--holiday-green);
+    --art-toc-item-hover-bg: var(--holiday-cream);
+    --art-toc-item-active-color: var(--holiday-green);
+    --art-toc-item-active-bg: var(--holiday-wash);
+    --art-toc-scrollbar: var(--scroll-thumb);
+    --art-toc-scrollbar-hover: var(--holiday-green);
+}
+html[data-site-theme="christmas"] :is(h1, h2, h3, h4, h5, h6),
+html[data-site-theme="christmas"] #friends .friend-name,
+html[data-site-theme="christmas"] #home-card #card-div .stat-num,
+html[data-site-theme="christmas"] #home-posts .page-current a {
+    color: var(--holiday-green);
+}
+html[data-site-theme="christmas"] #friends .friend-name:hover,
+html[data-site-theme="christmas"] #footer #footer-icon {
+    color: var(--holiday-red);
+}
+/* Footer links share the default a:hover fade. */
+html[data-site-theme="christmas"] #footer #footer-wrap {
+    border-top-color: var(--holiday-gold);
+    color: var(--holiday-green);
+}
+
+/* Article cards use a green rim and shadow; the profile card uses a red rim. */
+html[data-site-theme="christmas"] #home-posts .post,
+html[data-site-theme="christmas"] :is(.article, .timeline-content) {
+    border-color: rgba(65, 109, 69, 0.22);
+    box-shadow: 0 1px 3px rgba(34, 59, 36, 0.06), 0 8px 28px rgba(34, 59, 36, 0.12);
+}
+html[data-site-theme="christmas"] .article-side,
+html[data-site-theme="christmas"] #friends .friend-card,
+html[data-site-theme="christmas"] #moments .moment-media {
+    border-color: var(--holiday-rim);
+}
+html[data-site-theme="christmas"] #home-card #card-style {
+    border-color: rgba(198, 19, 40, 0.24);
+}
+html[data-site-theme="christmas"] #home-posts .post:hover,
+html[data-site-theme="christmas"] #home-card #card-style:hover,
+html[data-site-theme="christmas"] .timeline-content:hover,
+html[data-site-theme="christmas"] #moments :is(.moment-media, .moments-calendar-toggle):hover {
+    box-shadow: 0 2px 5px rgba(34, 59, 36, 0.06), 0 12px 36px var(--holiday-shadow);
+}
+html[data-site-theme="christmas"] #friends .friend-go {
+    background: #fff1f3;
+    border-color: rgba(198, 19, 40, 0.24);
+    box-shadow: 0 2px 14px rgba(198, 19, 40, 0.1);
+    color: var(--holiday-red);
+}
+html[data-site-theme="christmas"] #friends .friend-go:hover {
+    background: #ffe3e7;
+    border-color: rgba(198, 19, 40, 0.38);
+    box-shadow: 0 4px 18px rgba(198, 19, 40, 0.16);
+    color: #a51126;
+    opacity: 1;
+}
+html[data-site-theme="christmas"] .nf-home {
+    border-color: var(--holiday-rim);
+    background: var(--holiday-cream);
+    box-shadow: 0 2px 14px var(--holiday-shadow);
+    color: var(--holiday-green);
+}
+html[data-site-theme="christmas"] #home-posts .post :is(.more-center, .collapse-arrow) {
+    background: #fff7f7;
+    border-color: var(--holiday-rim);
+    box-shadow: 0 2px 14px rgba(174, 84, 95, 0.1);
+    color: #ae545f;
+}
+html[data-site-theme="christmas"] .nf-home:hover {
+    background: var(--holiday-gold);
+    box-shadow: 0 4px 20px var(--holiday-shadow);
+    color: var(--holiday-green);
+}
+/* This overlay replaces the plain rim; the avatar can still rotate underneath. */
+html[data-site-theme="christmas"] #home-card #card-div .avatar {
+    border-color: transparent;
+}
+html[data-site-theme="christmas"] #home-card #card-div .avatar::after {
+    background: url("https://cdn.revethere.me/Blog/background/christmas-avatar-frame.svg") center / contain no-repeat;
+    content: "";
+    inset: -22px;
+    pointer-events: none;
+    position: absolute;
+}
+html[data-site-theme="christmas"] #home-card #card-div .icon-links a:hover,
+html[data-site-theme="christmas"] #home-card #card-div .friend-links a:hover {
+    background: var(--holiday-green);
+    box-shadow: inset 0 0 0 1px var(--holiday-rim);
+    color: #fff;
+}
+html[data-site-theme="christmas"] #home-card #card-div .icon-links a:hover {
+    background: #4f7953;
+}
+html[data-site-theme="christmas"] #home-posts .page-current .page-num {
+    background: transparent;
+}
+html[data-site-theme="christmas"] #home-posts .page-current .current {
+    background: var(--holiday-pine);
+    box-shadow: none;
+    color: #fff;
+}
+html[data-site-theme="christmas"] #home-posts .page-current .page-num:is(:hover, :focus-visible) {
+    background: var(--holiday-red);
+    color: #fff;
+}
+html[data-site-theme="christmas"] #archives .filter-count {
+    background: var(--holiday-pine);
+    color: #fff;
+}
+html[data-site-theme="christmas"] #archives .archive-search {
+    background: #f2f7f2;
+    border-color: rgba(65, 109, 69, 0.12);
+}
+html[data-site-theme="christmas"] #archives .archive-search:is(:hover, :focus-within) {
+    background: var(--holiday-wash);
+}
+html[data-site-theme="christmas"] #archives .archive-search:focus-within {
+    border-color: rgba(65, 109, 69, 0.27);
+    box-shadow: 0 4px 24px rgba(65, 109, 69, 0.08);
+}
+html[data-site-theme="christmas"] .input:focus {
+    border-color: var(--holiday-gold);
+    box-shadow: 0 4px 24px var(--holiday-rim);
+}
+html[data-site-theme="christmas"] #archives .direction-button:hover {
+    border-color: var(--holiday-gold);
+    color: var(--holiday-pine);
+}
+html[data-site-theme="christmas"] #archives .filter-toggle {
+    color: var(--holiday-pine);
+}
+html[data-site-theme="christmas"] #archives .filter-toggle:is(:hover, :focus-visible) {
+    background: #e0ece0;
+    color: var(--holiday-green);
+}
+html[data-site-theme="christmas"] #archives .filter-toggle:is(:active, [aria-expanded="true"]) {
+    background: #d5e5d6;
+    color: var(--holiday-green);
+}
+html[data-site-theme="christmas"] #archives :is(.archive-option, .sort-button).is-active,
+html[data-site-theme="christmas"] #archives .reset-button:hover:not(:disabled),
+html[data-site-theme="christmas"] #moments .moments-calendar-month:hover {
+    background: var(--holiday-wash);
+    color: var(--holiday-green);
+}
+html[data-site-theme="christmas"] #archives #timeline-wrap > .timeline {
+    /* The pin starts 7px down; keep the card top just below it. */
+    padding-top: 14px;
+}
+html[data-site-theme="christmas"] .timeline-tail {
+    border-color: var(--holiday-red);
+}
+/* Keep the home wallpaper's scrim and white labels. */
+html[data-site-theme="christmas"] #menu {
+    --menu-shadow-rgb: 34, 59, 36;
+    --holiday-menu-opacity: 93%;
+    --holiday-menu-glass: linear-gradient(115deg,
+        rgb(200 225 202 / var(--holiday-menu-opacity)),
+        rgb(250 230 198 / var(--holiday-menu-opacity)) 51%,
+        rgb(249 201 207 / var(--holiday-menu-opacity)));
+}
+/* The texture follows the nav in paint order: above the z-index: 0 hover
+   pill, but below the positioned link labels. */
+html[data-site-theme="christmas"] #menu-holiday-pattern {
+    background: url("https://cdn.revethere.me/Blog/background/christmas-menu.svg") center / 136px 46px repeat;
+    border-radius: inherit;
+    display: block;
+    inset: 0;
+    pointer-events: none;
+    position: absolute;
+    z-index: 0;
+}
+html[data-site-theme="christmas"] #menu #mobile-menu :is(.title, .item) {
+    position: relative;
+}
+html[data-site-theme="christmas"] #menu #mobile-menu .item {
+    z-index: 1;
+}
+html[data-site-theme="christmas"] #menu:not(.menu-color)::before {
+    background: linear-gradient(115deg, var(--holiday-sage), var(--holiday-gold) 51%, var(--holiday-rose));
+}
+html[data-site-theme="christmas"] #menu:not(.menu-color),
+html[data-site-theme="christmas"] #menu.menu-cloud {
+    --menu-ink: #142616;
+}
+html[data-site-theme="christmas"] #menu::after {
+    background: var(--holiday-menu-glass);
+    border-color: var(--holiday-shadow);
+}
+/* All inner pages keep the same solid tint while the bar morphs. The
+   contracted layer adds only the rim, so neither content nor glow washes
+   out the gradient as the bar floats over the page. */
+html[data-site-theme="christmas"]:not([data-page-type="index"]) #menu {
+    --holiday-menu-opacity: 100%;
+}
+html[data-site-theme="christmas"]:not([data-page-type="index"]) #menu::before {
+    background: var(--holiday-menu-glass);
+    opacity: 1;
+}
+html[data-site-theme="christmas"]:not([data-page-type="index"]) #menu::after {
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+html[data-site-theme="christmas"]:not([data-page-type="index"]) #menu-cloud-glow {
+    display: none;
+}
+html[data-site-theme="christmas"] #menu a:hover {
+    opacity: 1;
+}
+html[data-site-theme="christmas"] #menu #desktop-menu .menu-sub {
+    --sub-ink: var(--holiday-green);
+    --sub-ink-hover: var(--holiday-green);
+    --sub-rim: var(--holiday-rim);
+    --sub-shadow: 0 2px 5px var(--holiday-shadow), 0 12px 32px var(--holiday-shadow);
+    --sub-pill: var(--holiday-wash);
+}
+html[data-site-theme="christmas"] #menu #desktop-menu .menu-sub-indicator {
+    box-shadow: 0 2px 18px var(--holiday-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+/* Keep the highlight translucent without re-blurring the pattern. */
+html[data-site-theme="christmas"] #menu #menu-indicator,
+html[data-site-theme="christmas"] #menu #mobile-menu .items a:hover {
+    background: linear-gradient(rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0.06));
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: 0 2px 10px var(--holiday-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+/* Tint the reveal sheet itself so the opening animation still works. */
+html[data-site-theme="christmas"] #loading::before {
+    box-shadow: 0 0 0 100vmax #fff9f9;
+}
+html[data-site-theme="christmas"] #loading-word {
+    color: #ae545f;
+}
+html[data-site-theme="christmas"] #loading-circle {
+    border-color: #efb0b7;
+}
+html[data-site-theme="christmas"] #loading-circle > .ring-orbit {
+    border-color: rgba(225, 127, 139, 0.27);
+    box-shadow: 0 0 16px rgba(225, 127, 139, 0.1);
+}
+html[data-site-theme="christmas"] #loading-circle > .ring-orbit-alt {
+    border-color: rgba(225, 127, 139, 0.15);
+    box-shadow: 0 0 22px rgba(225, 127, 139, 0.06);
+}
+html[data-site-theme="christmas"] #loading-circle > :is(.ring-orbit, .ring-orbit-alt) > i::before {
+    background: radial-gradient(circle at 35% 30%, white, #f9dce0 46%, #e87f8b);
+    box-shadow: 0 0 7px 2px rgba(225, 127, 139, 0.22);
+}
+html[data-site-theme="christmas"] .language {
+    background: linear-gradient(110deg, #97101f, var(--holiday-red));
+    box-shadow: 0 3px 12px rgba(198, 19, 40, 0.2);
+}
+html[data-site-theme="christmas"] code:not(pre code) {
+    background: var(--holiday-cream);
+    border-left-color: var(--holiday-gold);
+}
+html[data-site-theme="christmas"] table:not(.hljs-ln) th,
+html[data-site-theme="christmas"] blockquote:not(.ps-block) {
+    background: #fefbf5;
+}
+html[data-site-theme="christmas"] blockquote:not(.ps-block) {
+    border-left-color: #edd2a6;
+}
+html[data-site-theme="christmas"] table:not(.hljs-ln) td {
+    background: #fcfbf8;
+}
+html[data-site-theme="christmas"] .ps-problem {
+    --ps-bg: #fff5f6;
+    --ps-accent: var(--holiday-red);
+    --ps-border: var(--holiday-rose);
+}
+html[data-site-theme="christmas"] .ps-solution {
+    --ps-bg: #f0f5ef;
+    --ps-accent: var(--holiday-pine);
+    --ps-border: var(--holiday-sage);
+}
+html[data-site-theme="christmas"] :focus-visible {
+    outline-color: var(--holiday-pine);
+}
+html[data-site-theme="christmas"] #preview button:focus-visible,
+html[data-site-theme="christmas"] #preview .preview-thumbnail[aria-current="true"] {
+    border-color: var(--holiday-gold);
+    outline-color: var(--holiday-gold);
+}
+html[data-site-theme="christmas"] ::selection {
+    background: var(--holiday-wash);
+    color: var(--holiday-green);
 }
