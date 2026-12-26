@@ -259,7 +259,8 @@ mixins.home = {
                     const tint = tintFromPixels(
                         ctx.getImageData(0, 0, size, size).data
                     );
-                    if (document.documentElement.dataset.siteTheme !== "christmas") {
+                    // Seasonal styles supply their own page and card tints.
+                    if (!["christmas", "halloween"].includes(document.documentElement.dataset.siteTheme)) {
                         document.body.style.setProperty("--page-bg", tint.page);
                         document.body.style.setProperty("--tint-deep", tint.deep);
                     }

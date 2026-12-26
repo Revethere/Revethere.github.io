@@ -12,9 +12,16 @@
 (function () {
     var config = window.__TAG_COLORS__ || {};
     var palette = Array.isArray(config.palette) ? config.palette : [];
-    // Tags are text on light cards, so use the deeper gold instead of the rim colour.
-    if (document.documentElement.dataset.siteTheme === "christmas" && palette.length) {
-        palette = ["var(--holiday-red)", "var(--holiday-pine)", "var(--holiday-ochre)", "var(--holiday-green)"];
+    // Tags are text on light cards, so the seasonal palettes use darker accents.
+    if (palette.length) {
+        switch (document.documentElement.dataset.siteTheme) {
+            case "christmas":
+                palette = ["var(--holiday-red)", "var(--holiday-pine)", "var(--holiday-ochre)", "var(--holiday-green)"];
+                break;
+            case "halloween":
+                palette = ["var(--halloween-pumpkin)", "var(--halloween-plum)", "var(--halloween-brown)", "var(--halloween-ink)"];
+                break;
+        }
     }
     var scheme = config.scheme === "random" ? "random" : "hash";
     var salt = typeof config.salt === "string" ? config.salt : "";
