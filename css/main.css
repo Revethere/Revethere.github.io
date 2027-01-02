@@ -2408,10 +2408,14 @@ html { scrollbar-gutter: stable; }
 * {
     margin: 0;
     padding: 0;
-    position: relative;
     scrollbar-color: var(--scroll-thumb, #cca4e3) var(--scroll-track, #f7f0fb);
     scrollbar-width: thin;
     word-wrap: break-word;
+}
+/* KaTeX positions its own overlays. Positioning every inner span makes the
+   SVG for \cancel use a zero-width span instead of the full expression. */
+:where(:not(.katex *)) {
+    position: relative;
 }
 .article {
     /* Every value here can be overridden by the post's article theme
@@ -3323,29 +3327,38 @@ blockquote {
     margin: 10px 0;
     text-indent: 2em;
 }
-/* Choice-option lines inside a callout body (A. … / (A) … / ① …) are grouped
-   by lib/markdown-extensions.js and rendered as this grid, so every option
-   starts on an aligned column whatever its text length. */
+/* Short options are half a row each (after the gap); an option whose natural
+   width is larger can't share a row and grows to fill it. This also responds to
+   font loading and KaTeX rendering without counting source characters. */
 .ps-options {
-    display: grid;
-    gap: 4px 24px;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    --ps-option-gap: 24px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px var(--ps-option-gap);
     margin: 6px 0 4px;
 }
 .ps-option {
     display: flex;
+    flex: 1 0 auto;
     gap: 8px;
     line-height: 1.7;
+    max-width: 100%;
+    min-width: calc((100% - var(--ps-option-gap)) / 2);
     text-indent: 0;
+    width: max-content;
 }
 .ps-option-mark {
     color: inherit;
     flex: none;
     font-weight: 600;
 }
+.ps-option-text {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
 @media (max-width: 700px) {
-    .ps-options {
-        grid-template-columns: 1fr;
+    .ps-option {
+        min-width: 100%;
     }
 }
 .ps-problem {
